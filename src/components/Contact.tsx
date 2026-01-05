@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Phone, Mail, MapPin, Clock, Send } from 'lucide-react';
 
-const Contact = () => {
+const Contact: React.FC = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -10,138 +10,205 @@ const Contact = () => {
     service: '',
     message: '',
   });
-  const [submitted, setSubmitted] = useState(false);
+
+  // Human verification state
+  const [num1] = useState(() => Math.floor(Math.random() * 10) + 1);
+  const [num2] = useState(() => Math.floor(Math.random() * 10) + 1);
+  const [humanAnswer, setHumanAnswer] = useState('');
+  const [error, setError] = useState('');
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const form = e.currentTarget;
-    const data = new FormData(form);
-
-    try {
-      const response = await fetch(form.action, {
-        method: 'POST',
-        body: data,
-        headers: { Accept: 'application/json' },
-      });
-
-      if (response.ok) {
-        setSubmitted(true);
-        form.reset();
-      } else {
-        alert('Submission failed. Please try again.');
-      }
-    } catch (error) {
-      console.error(error);
-      alert('Submission error. Please try again.');
+    // Check human verification
+    if (parseInt(humanAnswer) !== num1 + num2) {
+      setError('Verification failed. Please confirm you are human.');
+      return;
     }
+
+    setError('');
+    console.log('Form submitted:', formData);
+
+    // TODO: Connect to Formspree or your email service
+    alert('Thank you! Your request has been submitted.');
   };
+
+  const contactInfo = [
+    { icon: Phone, title: 'Call Us', details: ['(949)466-0506'], description: 'Mon–Fri, 8AM–6PM' },
+    { icon: Mail, title: 'Email Us', details: ['info@digitechmarine.com'], description: 'Fast response for marine service requests' },
+    { icon: MapPin, title: 'Service Area', details: ['Orange County, CA'], description: 'Marinas & dockside service available' },
+    { icon: Clock, title: 'Availability', details: ['Scheduled & On-Demand Service'], description: 'Emergency marine support available' },
+  ];
 
   return (
     <section id="contact" className="py-20 bg-gray-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-4xl font-bold text-white mb-6 text-center">
-          Request Marine Service
-        </h2>
+        {/* Header */}
+        <div className="text-center space-y-4 mb-16">
+          <h2 className="text-4xl font-bold text-white">Contact Us</h2>
+          <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
+            Need marine electronics installation, boat cleaning, docking support, or security systems? Tell us how we can help.
+          </p>
+        </div>
 
-        {submitted && (
-          <div className="text-green-400 text-center mb-6">
-            Your request has been sent successfully!
-          </div>
-        )}
+        <div className="grid lg:grid-cols-3 gap-12">
+          {/* Contact Info */}
+          <div className="lg:col-span-1 space-y-8">
+            <h3 className="text-2xl font-bold text-white mb-6">Get in Touch</h3>
+            <p className="text-gray-300 leading-relaxed mb-8">
+              Contact our marine service team for professional, reliable solutions tailored to your boat and marina needs.
+            </p>
 
-        <form
-          onSubmit={handleSubmit}
-          action="https://formspree.io/f/YOUR_FORM_ID" // Replace with your Formspree endpoint
-          method="POST"
-          className="bg-gray-800 rounded-2xl p-8 border border-gray-700 shadow-lg space-y-6"
-        >
-          <div className="grid md:grid-cols-2 gap-6">
-            <input
-              type="text"
-              name="name"
-              required
-              value={formData.name}
-              onChange={handleChange}
-              placeholder="Full Name"
-              className="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500"
-            />
-            <input
-              type="email"
-              name="email"
-              required
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="Email Address"
-              className="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <input
-              type="text"
-              name="company"
-              value={formData.company}
-              onChange={handleChange}
-              placeholder="Boat / Company Name (Optional)"
-              className="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white"
-            />
-            <input
-              type="tel"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              placeholder="Phone Number"
-              className="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white"
-            />
+            <div className="space-y-6">
+              {contactInfo.map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <div key={index} className="flex items-start gap-4">
+                    <div className="bg-blue-500/20 p-3 rounded-xl">
+                      <Icon className="h-6 w-6 text-blue-400" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-white mb-1">{item.title}</h4>
+                      {item.details.map((detail, i) => (
+                        <p key={i} className="text-gray-300">{detail}</p>
+                      ))}
+                      <p className="text-sm text-gray-400 mt-1">{item.description}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          <select
-            name="service"
-            required
-            value={formData.service}
-            onChange={handleChange}
-            className="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="">Select a Service</option>
-            <option value="marine-electronics">Marine Electronics Installation</option>
-            <option value="boat-cleaning">Boat Cleaning & Maintenance</option>
-            <option value="docking">Docking & Mooring Support</option>
-            <option value="marine-security">Marine Security Systems</option>
-            <option value="consultation">General Marine Consultation</option>
-          </select>
+          {/* Form */}
+          <div className="lg:col-span-2">
+            <div className="bg-gray-800 rounded-2xl p-8 border border-gray-700 shadow-lg">
+              <h3 className="text-2xl font-bold text-white mb-6">Request Marine Service</h3>
 
-          <textarea
-            name="message"
-            required
-            rows={4}
-            value={formData.message}
-            onChange={handleChange}
-            placeholder="Tell us about your boat or service needs..."
-            className="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white resize-none focus:ring-2 focus:ring-blue-500"
-          />
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">Full Name *</label>
+                    <input
+                      type="text"
+                      name="name"
+                      required
+                      value={formData.name}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500"
+                      placeholder="Your full name"
+                    />
+                  </div>
 
-          {/* reCAPTCHA v2 */}
-          <div className="g-recaptcha" data-sitekey="YOUR_SITE_KEY"></div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">Email Address *</label>
+                    <input
+                      type="email"
+                      name="email"
+                      required
+                      value={formData.email}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500"
+                      placeholder="you@email.com"
+                    />
+                  </div>
+                </div>
 
-          <button
-            type="submit"
-            className="w-full bg-blue-500 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-600 transition flex items-center justify-center gap-2"
-          >
-            <Send className="h-5 w-5" />
-            Submit Request
-          </button>
-        </form>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">Boat / Company Name</label>
+                    <input
+                      type="text"
+                      name="company"
+                      value={formData.company}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white"
+                      placeholder="Boat or company name (optional)"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">Phone Number</label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white"
+                      placeholder="(949) 000-0000"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">Service Needed *</label>
+                  <select
+                    name="service"
+                    required
+                    value={formData.service}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">Select a service</option>
+                    <option value="marine-electronics">Marine Electronics Installation</option>
+                    <option value="boat-cleaning">Boat Cleaning & Maintenance</option>
+                    <option value="docking">Docking & Mooring Support</option>
+                    <option value="marine-security">Marine Security Systems</option>
+                    <option value="consultation">General Marine Consultation</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">Message *</label>
+                  <textarea
+                    name="message"
+                    required
+                    rows={4}
+                    value={formData.message}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white resize-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Tell us about your boat, marina, or service needs..."
+                  />
+                </div>
+
+                {/* Human Verification */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">Human Verification *</label>
+                  <div className="flex items-center gap-4">
+                    <span className="text-white">What is {num1} + {num2}?</span>
+                    <input
+                      type="number"
+                      value={humanAnswer}
+                      onChange={(e) => setHumanAnswer(e.target.value)}
+                      className="w-24 px-3 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500"
+                      placeholder="Answer"
+                      required
+                    />
+                  </div>
+                  {error && <p className="text-red-400 text-sm mt-2">{error}</p>}
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full bg-blue-500 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-600 transition flex items-center justify-center gap-2"
+                >
+                  <Send className="h-5 w-5" />
+                  Submit Request
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
       </div>
-
-      {/* Include Google reCAPTCHA script */}
-      <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     </section>
   );
 };
