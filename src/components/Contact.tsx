@@ -9,27 +9,31 @@ const Contact: React.FC = () => {
     phone: '',
     service: '',
     message: '',
+    website: '', // honeypot field
   });
 
   // Human verification state
-  const [num1] = useState(() => Math.floor(Math.random() * 10) + 1);
-  const [num2] = useState(() => Math.floor(Math.random() * 10) + 1);
+  const [num1, setNum1] = useState(() => Math.floor(Math.random() * 10) + 1);
+  const [num2, setNum2] = useState(() => Math.floor(Math.random() * 10) + 1);
   const [humanAnswer, setHumanAnswer] = useState('');
   const [error, setError] = useState('');
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Check human verification
+    // Honeypot check
+    if (formData.website) {
+      alert('Bot detected! Submission blocked.');
+      return;
+    }
+
+    // Math verification
     if (parseInt(humanAnswer) !== num1 + num2) {
       setError('Verification failed. Please confirm you are human.');
       return;
@@ -37,9 +41,21 @@ const Contact: React.FC = () => {
 
     setError('');
     console.log('Form submitted:', formData);
-
-    // TODO: Connect to Formspree or your email service
     alert('Thank you! Your request has been submitted.');
+
+    // Reset form and generate new question
+    setFormData({
+      name: '',
+      email: '',
+      company: '',
+      phone: '',
+      service: '',
+      message: '',
+      website: '',
+    });
+    setHumanAnswer('');
+    setNum1(Math.floor(Math.random() * 10) + 1);
+    setNum2(Math.floor(Math.random() * 10) + 1);
   };
 
   const contactInfo = [
@@ -108,7 +124,6 @@ const Contact: React.FC = () => {
                       placeholder="Your full name"
                     />
                   </div>
-
                   <div>
                     <label className="block text-sm font-medium text-gray-300 mb-2">Email Address *</label>
                     <input
@@ -135,7 +150,6 @@ const Contact: React.FC = () => {
                       placeholder="Boat or company name (optional)"
                     />
                   </div>
-
                   <div>
                     <label className="block text-sm font-medium text-gray-300 mb-2">Phone Number</label>
                     <input
@@ -180,11 +194,22 @@ const Contact: React.FC = () => {
                   />
                 </div>
 
-                {/* Human Verification */}
+                {/* Honeypot - hidden */}
+                <input
+                  type="text"
+                  name="website"
+                  value={formData.website}
+                  onChange={handleChange}
+                  style={{ display: 'none' }}
+                  autoComplete="off"
+                  tabIndex={-1}
+                />
+
+                {/* Math CAPTCHA */}
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">Human Verification *</label>
                   <div className="flex items-center gap-4">
-                    <span className="text-white">What is {num1} + {num2}?</span>
+                    <span className="text-white font-semibold">What is {num1} + {num2}?</span>
                     <input
                       type="number"
                       value={humanAnswer}
