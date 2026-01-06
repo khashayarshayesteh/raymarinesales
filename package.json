@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://khashayarshayesteh.github.io/digitechmarine",
+  "homepage": "https://khashayarshayesteh.github.io/raymarinesales",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
