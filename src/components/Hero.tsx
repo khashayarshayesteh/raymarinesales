@@ -1,53 +1,36 @@
-import { ArrowRight, Phone } from "lucide-react";
+import React from 'react';
+import HeroImage from '../assets/newboat.png';
 
-const Hero = () => {
+const Hero: React.FC = () => {
   return (
     <section
-      className="relative h-[90vh] flex items-center"
-      style={{
-        backgroundImage: "url(/assets/hero.jpg)",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
+      className="h-screen bg-cover bg-top relative flex items-start justify-left"
+      style={{ backgroundImage: `url(${HeroImage})`, marginTop: 0 }}
     >
-      {/* Overlay */}
-      <div className="absolute inset-0 bg-black/60" />
+      {/* Overlay to improve text readability */}
+      <div className=" inset-0 bg-black bg-opacity-90"></div>
 
       {/* Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-6 text-white">
-        <div className="max-w-3xl">
-          <p className="uppercase tracking-widest text-blue-400 font-semibold mb-4">
-            Trusted Local Marine Professionals
-          </p>
+      <div className="relative text-left px-4">
+        {/* Fancy Company Name */}
+        <h4 className="text-5xl md:text-6xl font-extrabold tracking-wider mb-4 text-white drop-shadow-lg">
+          Welcome to the World
+        </h4>
 
-          <h1 className="text-5xl md:text-6xl font-extrabold leading-tight mb-6">
-            Professional <br />
-            <span className="text-blue-400">Yacht & Marine Services</span>
-          </h1>
+        <h4 className="text-5xl md:text-6xl font-extrabold tracking-wider mb-4 text-white drop-shadow-lg">
+          of BUNDLES
+        </h4>
 
-          <p className="text-xl text-gray-200 mb-10">
-            Expert yacht maintenance, marine electronics installation, and
-            on-demand marine support serving Dana Point, Newport Beach, and Long Beach.
-          </p>
+        <p className="text-xl md:text-2xl text-white max-w-4xl mx-auto mb-6">
+          Raymarine/FLIR Authorized dealer Serving Southern California
+        </p>
 
-          <div className="flex flex-wrap gap-4">
-            <a
-              href="#contact"
-              className="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-600 px-8 py-4 rounded-lg font-semibold transition"
-            >
-              Request Service
-              <ArrowRight className="w-5 h-5" />
-            </a>
-
-            <a
-              href="tel:9494660506"
-              className="inline-flex items-center gap-2 border border-white/40 hover:bg-white/10 px-8 py-4 rounded-lg font-semibold transition"
-            >
-              <Phone className="w-5 h-5" />
-              (949) 466-0506
-            </a>
-          </div>
-        </div>
+        <a
+          href="#contact"
+          className="text-white text-xl md:text-2xl font-semibold hover:underline transition"
+        >
+         Free Consultation 949-466-0506
+        </a>
       </div>
     </section>
   );
